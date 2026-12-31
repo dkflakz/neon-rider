@@ -291,6 +291,25 @@
         .up-buy { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--neon-yellow); background: rgba(255,230,0,0.12); color: var(--neon-yellow); font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit; }
         .up-buy:disabled { opacity: 0.4; cursor: not-allowed; border-color: rgba(255,255,255,0.2); color: #aaa; }
         .up-buy.max { border-color: var(--neon-green); color: var(--neon-green); background: rgba(0,255,102,0.1); opacity: 1; }
+
+        /* 얇은 상태 줄 + 손가락 조작 */
+        #hud { padding: 8px 10px; gap: 6px; }
+        .stat-box { padding: 4px 11px; backdrop-filter: none; }
+        .stat-label { font-size: 10px; }
+        #hud .stat-value { font-size: 17px; line-height: 1.2; }
+        .icon-btn, .bar-group { backdrop-filter: none; }
+        .bars-container { gap: 6px; }
+        .bar-group { padding: 3px 8px 5px; border-radius: 8px; background: rgba(12, 14, 28, 0.6); }
+        .bar-header { margin-bottom: 2px; white-space: nowrap; }
+        .bar-track { height: 5px; }
+        #hud #powerup-bar { min-height: 0; }
+        canvas, #bottom-controls button { touch-action: none; }
+        #bottom-controls button { white-space: nowrap; }
+        #boss-bar { pointer-events: none; }
+        #btn-start { margin-bottom: 14px; }
+        .touch-only { display: none; }
+        body.touch .touch-only { display: inline; }
+        body.touch .pc-only { display: none; }
     </style>
 </head>
 <body>
@@ -320,14 +339,13 @@
             </div>
         </div>
 
-        <div class="bar-group" style="width:100%;">
-            <div class="bar-header"><span style="color:#ff4d6d;">❤️ 체력</span><span id="hp-text">100 / 100</span></div>
-            <div class="bar-track"><div class="bar-fill" id="hp-fill"></div></div>
-        </div>
-
         <div class="bars-container">
             <div class="bar-group">
-                <div class="bar-header"><span style="color:#00ff66;">⚡ 연료</span><span id="fuel-text">100%</span></div>
+            <div class="bar-header"><span style="color:#ff4d6d;">❤️ 체력</span><span id="hp-text">100 / 100</span></div>
+            <div class="bar-track"><div class="bar-fill" id="hp-fill"></div></div>
+            </div>
+            <div class="bar-group">
+                <div class="bar-header"><span style="color:#00ff66;">⛽ 연료</span><span id="fuel-text">100%</span></div>
                 <div class="bar-track"><div class="bar-fill" id="fuel-fill"></div></div>
             </div>
             <div class="bar-group">
@@ -345,7 +363,7 @@
     </div>
 
     <div id="boss-bar" class="hidden">
-        <div class="boss-label">⚠ BOSS — ↑ 이동 후 SPACE 연타 3회! ⚠</div>
+        <div class="boss-label"><span class="pc-only">⚠ BOSS — ↑ 이동 후 SPACE 돌진 3번! ⚠</span><span class="touch-only">⚠ BOSS — 위로 끌고 부스트로 3번! ⚠</span></div>
         <div class="boss-track"><div class="boss-fill" id="boss-fill" style="width:100%;"></div></div>
     </div>
 
@@ -362,8 +380,8 @@
             <button class="control-btn" id="ctrl-left" aria-label="왼쪽">◀</button>
             <button class="control-btn" id="ctrl-right" aria-label="오른쪽">▶</button>
         </div>
-        <button id="skill-btn" aria-label="EMP 스킬"><div id="skill-cd"></div><span id="skill-label">⚡ EMP [E]</span></button>
-        <button id="boost-btn" aria-label="윌리 부스터"><span>🔥 윌리 부스트</span></button>
+        <button id="skill-btn" aria-label="EMP 스킬"><div id="skill-cd"></div><span id="skill-label">⚡ EMP</span></button>
+        <button id="boost-btn" aria-label="윌리 부스터"><span>🔥 부스트</span></button>
     </div>
 
     <div class="overlay-screen" id="start-screen">
@@ -377,12 +395,13 @@
             <button class="secondary-btn" id="btn-open-lb">🏆 리더보드</button>
         </div>
         <div class="info-card">
-            <div class="info-row"><span class="key-badge">방향키 / 드래그</span><span>4차선 회피 + 가감속</span></div>
-            <div class="info-row"><span class="key-badge">SPACE</span><span>윌리 부스트 (점수 2배, 바리케이드/BOSS 타격)</span></div>
-            <div class="info-row"><span class="key-badge">E</span><span>⚡ EMP 충격파 (장애물 전부 파괴, 보스 1타) · 쿨타임</span></div>
-            <div class="info-row"><span class="key-badge">니어 미스</span><span>아슬아슬 스침 → 콤보 보너스</span></div>
+            <div class="info-row"><span class="key-badge"><span class="pc-only">방향키 / 드래그</span><span class="touch-only">끌기 / ◀ ▶</span></span><span><span class="pc-only">4차선 회피 + 가감속</span><span class="touch-only">화면을 끌어서 차 피하기</span></span></div>
+            <div class="info-row"><span class="key-badge"><span class="pc-only">SPACE</span><span class="touch-only">🔥 부스트</span></span><span>윌리 부스트 (점수 2배, 바리케이드/BOSS 타격)</span></div>
+            <div class="info-row"><span class="key-badge"><span class="pc-only">E</span><span class="touch-only">⚡ EMP</span></span><span><span class="pc-only">⚡ EMP 충격파</span><span class="touch-only">충격파</span> (장애물 전부 파괴, 보스 1타) · 쿨타임</span></div>
+            <div class="info-row"><span class="key-badge">니어 미스</span><span>움직여서 아슬아슬하게 피하면 콤보 보너스</span></div>
+            <div class="info-row"><span class="key-badge">연료</span><span>⛽ 연료통을 먹어야 계속 달릴 수 있어요</span></div>
             <div class="info-row"><span class="key-badge">파워업</span><span>🛡️ 실드 · 🧲 자석 · ✨ 2배</span></div>
-            <div class="info-row"><span class="key-badge">BOSS</span><span>5000m마다 등장 · ↑ 올라가서 SPACE 돌진 × 3</span></div>
+            <div class="info-row"><span class="key-badge">BOSS</span><span>5000m마다 등장 · <span class="pc-only">↑ 올라가서 SPACE 돌진 × 3</span><span class="touch-only">위로 끌고 부스트 돌진 × 3</span></span></div>
         </div>
         <button class="primary-btn" id="btn-start">라이딩 시작</button>
         <div id="daily-widget">
@@ -499,6 +518,16 @@ const Store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
 };
+
+/* 난이도가 바뀌어 예전 기록·코인·강화를 한 번만 초기화 (산 스킨은 유지) */
+if (Store.get('nr_version', 1) < 2) {
+    try { ['neon_rider_best_score_v3', 'nr_coinbank', 'nr_upgrades', 'nr_leaderboard', 'nr_daily'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    Store.set('nr_version', 2);
+}
+
+/* 손가락으로 하는 기기인지 */
+const IS_TOUCH = (function () { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return 'ontouchstart' in window; } })();
+if (IS_TOUCH) document.body.classList.add('touch');
 
 /* ===== 사운드 ===== */
 class SoundEngine {
@@ -677,7 +706,7 @@ let speedLines = [], rainDrops = [], puddles = [];
 let farBuildings = [], midBuildings = [], nearProps = [], stars = [];
 
 const keys = { ArrowLeft:false, ArrowRight:false, ArrowUp:false, ArrowDown:false, KeyA:false, KeyD:false, KeyW:false, KeyS:false, Space:false };
-let pointerActive = false, pointerLastX = 0, pointerLastY = 0;
+let pointerId = null, pointerActive = false, pointerLastX = 0, pointerLastY = 0;
 let obstacleSpawnTimer = 0, itemSpawnTimer = 0;
 
 /* ===== 스킨 ===== */
@@ -743,6 +772,7 @@ const DAILY_POOL = [
     { id: 'co30', name: '코인 30개 수집', target: 30, tracker: 'coins', mode: 'cumulative', reward: 130, icon: '🪙' },
     { id: 'bs1', name: 'BOSS 1회 격파', target: 1, tracker: 'bossKills', mode: 'cumulative', reward: 300, icon: '👹' }
 ];
+let dailyDirty = false;
 let dailyState = Store.get('nr_daily', null);
 function generateDailyState() {
     const pool = DAILY_POOL.slice();
@@ -777,12 +807,18 @@ function trackDailyProgress(tracker, value) {
             ch.claimed = true;
             coinBank += def.reward;
             Store.set('nr_coinbank', coinBank);
+            Store.set('nr_daily', dailyState);
             updateCoinBankUI();
             addFloatingText(player.x, player.y - 90, '+' + def.reward + '💰 챌린지!', '#ffe600');
             try { sound.playMilestone(); } catch(e) {}
         }
     });
-    if (changed) Store.set('nr_daily', dailyState);
+    if (changed) dailyDirty = true;
+}
+function flushDaily() {
+    if (!dailyDirty) return;
+    dailyDirty = false;
+    Store.set('nr_daily', dailyState);
     renderDailyWidget();
 }
 
@@ -860,10 +896,14 @@ let replayBuffer = [];
 const REPLAY_MAX = 240;
 let replayPlayback = null;
 
-function recordSnapshot() {
+let snapAcc = 0;
+function recordSnapshot(dt) {
+    snapAcc += dt;
+    if (snapAcc < 1 / 61) return;
+    snapAcc = Math.min(snapAcc - 1 / 61, 1 / 61);
     replayBuffer.push({
         px: player.x, py: player.y, pt: player.tilt, pw: player.isWheelie ? 1 : 0,
-        obs: obstacles.slice(0, 12).map(o => ({ x: o.x, y: o.y, w: o.width, h: o.height, c: o.color, t: o.type, s: o.smashed })),
+        obs: obstacles.slice(0, 12).map(o => ({ x: o.x, y: o.y, w: o.width, h: o.height, c: o.color, t: o.type, s: o.smashed, k: o.blink })),
         its: items.slice(0, 6).map(i => ({ x: i.x, y: i.y, t: i.type, r: i.radius })),
         boss: bossState ? { x: bossState.x, y: bossState.y, w: bossState.w, h: bossState.h, hp: bossState.hp, maxHp: bossState.maxHp } : null
     });
@@ -946,7 +986,7 @@ function spawnBoss() {
     obstacles = [];
     const el = document.getElementById('boss-bar');
     if (el) el.classList.remove('hidden');
-    showMilestone('⚠️ BOSS 등장! ↑ 올라가서 SPACE!');
+    showMilestone(IS_TOUCH ? '⚠️ BOSS 등장! 위로 끌고 부스트!' : '⚠️ BOSS 등장! ↑ 올라가서 SPACE!');
     try { sound.playBossRoar(); } catch(e) {}
     if (shakeEnabled) cameraShake = 20;
     screenFlash.a = 0.5; screenFlash.color = '#ff0044';
@@ -1123,6 +1163,8 @@ function startGame() {
     obstacles = []; items = []; particles = []; floatingTexts = []; speedLines = []; rainDrops = [];
     replayBuffer = []; replayPlayback = null;
     bossState = null;
+    stay.x = player.x; stay.t = 0; lastFuelSpawn = 0;
+    try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
     obstacleSpawnTimer = 0.5;
     itemSpawnTimer = 1.5;
     startScreen.classList.add('hidden');
@@ -1145,6 +1187,7 @@ let bonusCoins = 0;
 let coinChain = 0, lastCoinT = 0;
 
 function triggerGameOver(reason) {
+    flushDaily();
     gameState = 'REPLAY';
     try { sound.stopEngine(); sound.stopMusic(); } catch (e) {}
     try { sound.playCrash(); } catch (e) {}
@@ -1216,9 +1259,27 @@ function endReplayAndShowGameOver() {
     }, 200);
 }
 
+/* ===== 한자리 버티기 감지 ===== */
+const stay = { x: 0, t: 0 };
+let lastFuelSpawn = 0;
+function updateStay(dt) {
+    if (Math.abs(player.x - stay.x) > road.laneWidth * 0.3) { stay.x = player.x; stay.t = 0; }
+    else stay.t += dt;
+}
+
 /* ===== 스폰 ===== */
 function spawnObstacle() {
     const diff = speedMultiplier;
+    // 한자리에 오래 있으면 그 자리로 차가 온다 (나머지 길은 비어 있음)
+    if (stay.t > (distance < 400 ? 5 : 3)) {
+        const half = road.laneWidth * 0.3;
+        const x = Math.max(road.x + half, Math.min(road.x + road.width - half, player.x));
+        const lane = Math.max(0, Math.min(3, Math.floor((x - road.x) / road.laneWidth)));
+        const before = obstacles.length;
+        spawnObstacleAt(lane, 'car', -60);
+        if (obstacles.length > before) { obstacles[obstacles.length - 1].x = x; stay.t = 1.7; }
+        return;
+    }
     const roll = Math.random();
     const lanes = [0, 1, 2, 3];
     if (diff > 1.4 && roll < 0.18) {
@@ -1238,33 +1299,76 @@ function spawnObstacle() {
             const tr = Math.random();
             let type = 'car';
             if (tr < 0.22) type = 'truck'; else if (tr < 0.42) type = 'barrier';
+            const before = obstacles.length;
             spawnObstacleAt(lanes[i], type, -60 - i * 45);
+            const made = obstacles.length > before ? obstacles[obstacles.length - 1] : null;
+            if (made && count === 1 && made.type === 'car' && distance > 700 && Math.random() < 0.4) made.maybeTurn = true;
         }
     }
 }
 function spawnObstacleAt(lane, type, y) {
     const laneCenterX = road.x + road.laneWidth * (lane + 0.5);
     if (obstacles.some(o => Math.abs(o.y - y) < 100 && o.lane === lane)) return;
+    // 달리는 차 뒤에 멈춘 바리케이드가 겹쳐 지나가지 않게
+    if (type === 'barrier' && obstacles.some(o => o.type !== 'barrier' && !o.smashed && Math.abs(o.x - laneCenterX) < road.laneWidth * 0.75 && o.y < height * 0.7)) type = 'car';
     let w, h, speedOffset, color;
     if (type === 'truck') { w = road.laneWidth * 0.64; h = w * 2.55; speedOffset = 110 + Math.random() * 50; color = '#9d00ff'; }
     else if (type === 'barrier') { w = road.laneWidth * 0.72; h = 28; speedOffset = 0; color = '#ff7b00'; }
     else { w = road.laneWidth * 0.54; h = w * 1.85; speedOffset = 140 + Math.random() * 90;
         const cc = ['#ff007f', '#00f3ff', '#ffe600', '#00ff66']; color = cc[Math.floor(Math.random() * cc.length)]; }
-    obstacles.push({ lane, type, x: laneCenterX, y, width: w, height: h, speedOffset, color, nearMissed: false, smashed: false });
+    const off = (type === 'car' ? 0.2 : type === 'truck' ? 0.15 : 0.1) * (Math.random() * 2 - 1) * road.laneWidth;
+    obstacles.push({ lane, type, x: laneCenterX + off, y, width: w, height: h, speedOffset, color, nearMissed: false, smashed: false, blink: 0, turn: null });
+}
+/* 차선 바꾸는 차: 깜빡이를 먼저 켜고 천천히 옆으로. 길이 막히게 되면 안 바꾼다 */
+function planLaneChange(o) {
+    const dir = o.lane === 0 ? 1 : o.lane === 3 ? -1 : (Math.random() < 0.5 ? -1 : 1);
+    o.turn = { dir, wait: 0.7, to: road.x + road.laneWidth * (o.lane + dir + 0.5) };
+    o.blink = dir;
+}
+function updateTraffic(dt) {
+    for (const o of obstacles) {
+        if (o.smashed || o.type !== 'car') continue;
+        if (o.maybeTurn && o.y > height * 0.1) {
+            o.maybeTurn = false;
+            const near = obstacles.filter(q => q !== o && !q.smashed && Math.abs(q.y - o.y) < height * 0.38);
+            if (near.length <= 1 && !near.some(q => q.turn || Math.abs(q.lane - o.lane) <= 2)) planLaneChange(o);
+        }
+        if (!o.turn) continue;
+        if (o.turn.wait > 0) { o.turn.wait -= dt; continue; }
+        const d = o.turn.to - o.x, step = road.laneWidth * 1.15 * dt;
+        if (Math.abs(d) <= step || o.y > player.y - player.height * 1.6) {
+            if (Math.abs(d) <= step) { o.x = o.turn.to; o.lane += o.turn.dir; }
+            o.turn = null; o.blink = 0;
+        } else o.x += Math.sign(d) * step;
+    }
+    // 앞차를 뚫고 지나가지 않게 속도 맞추기
+    for (const a of obstacles) for (const b of obstacles) {
+        if (a === b || a.smashed || b.smashed || a.y >= b.y || a.type === 'barrier') continue;
+        if (Math.abs(a.x - b.x) < (a.width + b.width) / 2 && b.y - a.y < (a.height + b.height) / 2 + 14 && a.speedOffset < b.speedOffset) a.speedOffset = b.speedOffset;
+    }
 }
 function spawnItem() {
-    const lane = Math.floor(Math.random() * road.lanes);
+    // 연료가 부족하면 연료통을 반드시 내보낸다
+    const needFuel = fuel < 60 && lastFuelSpawn > 3 && !items.some(i => i.type === 'fuel');
+    let lane = Math.floor(Math.random() * road.lanes);
+    if (needFuel) {
+        const open = [0, 1, 2, 3].filter(l => !obstacles.some(o => o.y < 160 && Math.abs(o.x - (road.x + road.laneWidth * (l + 0.5))) < road.laneWidth * 0.75));
+        if (!open.length) return 'retry';
+        lane = open[Math.floor(Math.random() * open.length)];
+    }
     const laneCenterX = road.x + road.laneWidth * (lane + 0.5);
     if (obstacles.some(o => o.lane === lane && o.y < 120)) return;
     const roll = Math.random();
     let type;
     const hpRatio = player.hp / player.maxHp;
-    if (hpRatio < 1 && Math.random() < (hpRatio < 0.5 ? 0.22 : 0.08)) type = 'repair';
+    if (needFuel) type = 'fuel';
+    else if (hpRatio < 1 && Math.random() < (hpRatio < 0.5 ? 0.28 : 0.12)) type = 'repair';
     else if (roll < 0.05) type = 'shield';
     else if (roll < 0.10) type = 'magnet';
     else if (roll < 0.15) type = 'multiplier';
     else if (roll < 0.15 + (fuel < 45 ? 0.55 : 0.28)) type = 'fuel';
     else type = 'coin';
+    if (type === 'fuel') lastFuelSpawn = 0;
     items.push({ type, x: laneCenterX, y: -40, radius: 15, pulse: 0 });
 }
 function addFloatingText(x, y, text, color) {
@@ -1284,8 +1388,10 @@ function update(dt) {
     updateParticles(dt);
     updateFloatingTexts(dt);
     if (gameState !== 'PLAYING') return;
-    recordSnapshot();
-    speedMultiplier = Math.min(2.35, 1.0 + distance / 3800);
+    recordSnapshot(dt);
+    updateStay(dt);
+    lastFuelSpawn += dt;
+    speedMultiplier = Math.min(2.35, 1.0 + distance / 5200);
     const wantsBoost = keys.Space;
     if (wantsBoost && boost > 2) {
         player.isWheelie = true;
@@ -1318,7 +1424,7 @@ function update(dt) {
     if (distance >= nextMilestone) {
         const bonus = 500;
         score += bonus;
-        fuel = Math.min(100, fuel + 25);
+        fuel = Math.min(100, fuel + 8);
         boost = Math.min(100, boost + 35);
         try { sound.playMilestone(); } catch(e) {}
         screenFlash.a = 0.35; screenFlash.color = '#ffe600';
@@ -1377,7 +1483,7 @@ function update(dt) {
         if (p.y > height + 30) { p.y = -20; p.x = road.x + Math.random() * road.width; p.w = 30 + Math.random() * 60; }
     }
     const rainIntensity = player.isWheelie ? 0.9 : (currentSpeed > 600 ? 0.55 : 0.35);
-    if (Math.random() < rainIntensity) {
+    if (Math.random() < rainIntensity * dt * 120) {
         rainDrops.push({ x: Math.random() * (width + 100) - 50, y: -20,
             len: 12 + Math.random() * 18, speed: currentSpeed * 1.8 + 200,
             alpha: 0.25 + Math.random() * 0.35, color: player.isWheelie ? '#ff66b2' : '#66ccff' });
@@ -1389,7 +1495,7 @@ function update(dt) {
         if (r.y > height + 30) rainDrops.splice(i, 1);
     }
     if (player.isWheelie || currentSpeed > 620) {
-        if (Math.random() < (player.isWheelie ? 0.75 : 0.35)) {
+        if (Math.random() < (player.isWheelie ? 0.75 : 0.35) * dt * 120) {
             speedLines.push({ x: Math.random() * width, y: -40, len: 40 + Math.random() * 80,
                 speed: currentSpeed * 1.6, alpha: 0.25 + Math.random() * 0.4 });
         }
@@ -1398,7 +1504,7 @@ function update(dt) {
         speedLines[i].y += speedLines[i].speed * dt;
         if (speedLines[i].y > height + 50) speedLines.splice(i, 1);
     }
-    if (Math.random() < (player.isWheelie ? 0.9 : 0.45)) {
+    if (Math.random() < (player.isWheelie ? 0.9 : 0.45) * dt * 120) {
         particles.push({ x: player.x + (Math.random() - 0.5) * 8, y: player.y + player.height * 0.48,
             vx: (Math.random() - 0.5) * 35, vy: 120 + Math.random() * 120,
             size: player.isWheelie ? (3 + Math.random() * 3.5) : (2 + Math.random() * 2),
@@ -1413,7 +1519,8 @@ function update(dt) {
         }
     }
     itemSpawnTimer -= dt;
-    if (itemSpawnTimer <= 0) { spawnItem(); itemSpawnTimer = 1.6 + Math.random() * 1.2; }
+    if (itemSpawnTimer <= 0) { itemSpawnTimer = spawnItem() === 'retry' ? 0.15 : 1.6 + Math.random() * 1.2; }
+    updateTraffic(dt);
     if (bossState) updateBoss(dt);
     const pL = player.x - player.width * 0.42, pR = player.x + player.width * 0.42;
     const pT = player.y - player.height * 0.42, pB = player.y + player.height * 0.42;
@@ -1458,12 +1565,12 @@ function update(dt) {
                 }
             } else if (!obs.nearMissed && obs.y > player.y) {
                 const hg = Math.max(0, Math.max(pL - oR, oL - pR));
-                if (hg < 34) {
+                if (hg < 34 && stay.t < 1.8) {
                     obs.nearMissed = true;
                     nearMissCount++; combo++;
                     if (combo > maxCombo) maxCombo = combo;
                     comboTimer = 3.2;
-                    const bonus = 100 * combo * (player.multiplier > 0 ? 2 : 1);
+                    const bonus = 100 * Math.min(combo, 10) * (player.multiplier > 0 ? 2 : 1);
                     score += bonus;
                     boost = Math.min(100, boost + 18);
                     try { sound.playNearMiss(combo); } catch(e) {}
@@ -1556,7 +1663,7 @@ function updateHUD() {
     if (sb) {
         sb.classList.toggle('cooling', skillCd > 0);
         document.getElementById('skill-cd').style.height = (skillCd > 0 ? skillCd / skillMax() * 100 : 0) + '%';
-        document.getElementById('skill-label').textContent = skillCd > 0 ? '⚡ ' + Math.ceil(skillCd) + 's' : '⚡ EMP [E]';
+        document.getElementById('skill-label').textContent = skillCd > 0 ? '⚡ ' + Math.ceil(skillCd) + 's' : '⚡ EMP' + (IS_TOUCH ? '' : ' [E]');
     }
     elFuelFill.style.width = Math.max(0, fuel) + '%';
     elFuelText.textContent = Math.ceil(fuel) + '%';
@@ -1707,7 +1814,7 @@ function drawReplay() {
     const savedItems = items;
     const savedBoss = bossState;
     player.x = frame.px; player.y = frame.py; player.tilt = frame.pt; player.isWheelie = frame.pw === 1;
-    obstacles = frame.obs.map(o => ({ x: o.x, y: o.y, width: o.w, height: o.h, color: o.c, type: o.t, smashed: o.s }));
+    obstacles = frame.obs.map(o => ({ x: o.x, y: o.y, width: o.w, height: o.h, color: o.c, type: o.t, smashed: o.s, blink: o.k }));
     items = frame.its.map(i => ({ x: i.x, y: i.y, type: i.t, radius: i.r, pulse: 0 }));
     bossState = frame.boss;
     draw();
@@ -1788,6 +1895,11 @@ function drawObstacle(obs) {
         ctx.shadowBlur = 10; ctx.shadowColor = '#ff0044'; ctx.fillStyle = '#ff0044';
         ctx.fillRect(-w * 0.42, h * 0.44, w * 0.24, 4);
         ctx.fillRect(w * 0.18, h * 0.44, w * 0.24, 4);
+        if (obs.blink && Math.floor(performance.now() / 130) % 2 === 0) {
+            ctx.shadowColor = '#ffb300'; ctx.fillStyle = '#ffb300';
+            const bx = obs.blink > 0 ? w * 0.5 - 4 : -w * 0.5 - 4;
+            ctx.fillRect(bx, -h * 0.46, 8, 12); ctx.fillRect(bx, h * 0.34, 8, 12);
+        }
     }
     ctx.restore();
 }
@@ -1843,7 +1955,7 @@ function drawBoss(b) {
         ctx.font = '900 13px "Noto Sans KR", sans-serif';
         ctx.textAlign = 'center';
         ctx.shadowBlur = 12; ctx.shadowColor = '#00f3ff';
-        ctx.fillText('⚡ SPACE 돌진!', 0, b.h * 0.72);
+        ctx.fillText(IS_TOUCH ? '🔥 부스트 돌진!' : '⚡ SPACE 돌진!', 0, b.h * 0.72);
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
     }
@@ -2041,17 +2153,30 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { if (e.code in keys) keys[e.code] = false; });
 canvas.addEventListener('pointerdown', (e) => {
     if (gameState !== 'PLAYING') return;
-    pointerActive = true;
+    if (pointerActive) return;
+    pointerActive = true; pointerId = e.pointerId;
     pointerLastX = e.clientX; pointerLastY = e.clientY;
 });
 window.addEventListener('pointermove', (e) => {
-    if (!pointerActive || gameState !== 'PLAYING') return;
+    if (!pointerActive || e.pointerId !== pointerId || gameState !== 'PLAYING') return;
     const dx = e.clientX - pointerLastX, dy = e.clientY - pointerLastY;
     pointerLastX = e.clientX; pointerLastY = e.clientY;
     player.x += dx * 1.25; player.y += dy * 1.15;
     player.tilt = Math.max(-0.32, Math.min(0.32, dx * 0.03));
 });
-window.addEventListener('pointerup', () => { pointerActive = false; });
+function endDrag(e) { if (e.pointerId === pointerId) { pointerActive = false; pointerId = null; } }
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+/* 다른 앱·탭으로 넘어가면 자동으로 멈춤 */
+function releaseAll() {
+    for (const k in keys) keys[k] = false;
+    pointerActive = false; pointerId = null;
+    document.querySelectorAll('.pressed').forEach(b => b.classList.remove('pressed'));
+}
+function autoPause() { releaseAll(); if (gameState === 'PLAYING') togglePause(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+window.addEventListener('pagehide', autoPause);
+window.addEventListener('blur', releaseAll);
 function bindHoldButton(id, keyName) {
     const btn = document.getElementById(id);
     if (!btn) return;
@@ -2185,6 +2310,7 @@ document.getElementById('btn-skip-replay').addEventListener('click', () => {
 function togglePause() {
     if (gameState === 'PLAYING') {
         gameState = 'PAUSED';
+        flushDaily();
         try { sound.stopEngine(); sound.stopMusic(); } catch (e) {}
         pauseScreen.classList.remove('hidden');
     } else if (gameState === 'PAUSED') {
@@ -2208,7 +2334,10 @@ document.getElementById('btn-shake').addEventListener('click', function () {
 });
 
 /* ===== 부팅 ===== */
+let booted = false;
 function boot() {
+    if (booted) { resizeCanvas(); return; }
+    booted = true;
     try {
         resizeCanvas();
         try { draw(); } catch (e) { console.error('initial draw:', e); }
