@@ -178,7 +178,7 @@
         .skin-card:hover { border-color: var(--neon-cyan); }
         .skin-card.selected { border-color: var(--neon-yellow); box-shadow: 0 0 20px rgba(255, 230, 0, 0.4); }
         .skin-card.locked { opacity: 0.75; }
-        .skin-card .skin-preview { width: 100%; height: 60px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+        .skin-card .skin-preview { width: 100%; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
         .skin-card .skin-name { font-size: 13px; font-weight: 900; margin-bottom: 4px; }
         .skin-card .skin-status { font-size: 11px; font-weight: 700; }
         .skin-card .skin-status.owned { color: var(--neon-green); }
@@ -307,6 +307,17 @@
         #bottom-controls button { white-space: nowrap; }
         #boss-bar { pointer-events: none; }
         #btn-start { margin-bottom: 14px; }
+        .skin-preview img { height: 100px; filter: drop-shadow(0 0 8px rgba(0, 243, 255, 0.35)); }
+        .skin-preview img.hue { animation: hue 3s linear infinite; }
+        @keyframes hue { to { filter: hue-rotate(360deg); } }
+        .skin-perk { font-size: 11px; color: #c8d9ff; margin-bottom: 5px; min-height: 15px; }
+        .more-help { margin-top: 8px; border-top: 1px solid rgba(0, 243, 255, 0.2); padding-top: 8px; font-size: 12px; color: #8fb3d9; }
+        .more-help summary { cursor: pointer; text-align: center; font-weight: 700; padding: 4px; }
+        .more-help .info-row:first-of-type { margin-top: 8px; }
+        #ride-tip { align-self: center; max-width: 92%; background: rgba(6, 14, 34, 0.92); border: 1px solid #00f3ff; color: #e6faff;
+            border-radius: 14px; padding: 9px 16px; font-size: 14px; font-weight: 800; line-height: 1.4; text-align: center;
+            opacity: 0; transform: translateY(-8px); transition: opacity 0.25s, transform 0.25s; position: absolute; top: 132px; }
+        #ride-tip.on { opacity: 1; transform: none; }
         .touch-only { display: none; }
         body.touch .touch-only { display: inline; }
         body.touch .pc-only { display: none; }
@@ -356,6 +367,7 @@
 
         <div id="powerup-bar"></div>
 
+        <div id="ride-tip"></div>
         <div id="combo-display">
             <span id="combo-text">니어 미스 x2!</span>
             <div class="combo-timer"><div id="combo-fill"></div></div>
@@ -397,11 +409,13 @@
         <div class="info-card">
             <div class="info-row"><span class="key-badge"><span class="pc-only">방향키 / 드래그</span><span class="touch-only">끌기 / ◀ ▶</span></span><span><span class="pc-only">4차선 회피 + 가감속</span><span class="touch-only">화면을 끌어서 차 피하기</span></span></div>
             <div class="info-row"><span class="key-badge"><span class="pc-only">SPACE</span><span class="touch-only">🔥 부스트</span></span><span>윌리 부스트 (점수 2배, 바리케이드/BOSS 타격)</span></div>
+            <div class="info-row"><span class="key-badge">연료</span><span>⛽ 연료통을 먹어야 계속 달릴 수 있어요</span></div>
+            <details class="more-help"><summary>자세한 설명</summary>
             <div class="info-row"><span class="key-badge"><span class="pc-only">E</span><span class="touch-only">⚡ EMP</span></span><span><span class="pc-only">⚡ EMP 충격파</span><span class="touch-only">충격파</span> (장애물 전부 파괴, 보스 1타) · 쿨타임</span></div>
             <div class="info-row"><span class="key-badge">니어 미스</span><span>움직여서 아슬아슬하게 피하면 콤보 보너스</span></div>
-            <div class="info-row"><span class="key-badge">연료</span><span>⛽ 연료통을 먹어야 계속 달릴 수 있어요</span></div>
             <div class="info-row"><span class="key-badge">파워업</span><span>🛡️ 실드 · 🧲 자석 · ✨ 2배</span></div>
             <div class="info-row"><span class="key-badge">BOSS</span><span>5000m마다 등장 · <span class="pc-only">↑ 올라가서 SPACE 돌진 × 3</span><span class="touch-only">위로 끌고 부스트 돌진 × 3</span></span></div>
+            </details>
         </div>
         <button class="primary-btn" id="btn-start">라이딩 시작</button>
         <div id="daily-widget">
@@ -415,7 +429,7 @@
         <div class="spacer"></div>
         <div class="modal-card">
             <div class="modal-title">🎨 스킨</div>
-            <div class="modal-sub">코인으로 오토바이 커스터마이징. 보유: <strong id="skin-coin-val" style="color:#ffe600;">0</strong> 💰</div>
+            <div class="modal-sub">오토바이마다 능력이 달라요. 보유: <strong id="skin-coin-val" style="color:#ffe600;">0</strong> 💰</div>
             <div class="skin-grid" id="skin-grid"></div>
         </div>
         <button class="primary-btn" id="btn-skin-close" style="padding:12px 30px; font-size:15px;">돌아가기</button>
@@ -714,6 +728,7 @@ const ART = {};
 let artDone = false;
 /* 이름: [몸통 너비, 전체 너비, 전체 높이] (둘레 빛 번짐 포함) */
 const ART_BODY = { car0: [158, 210, 357], car1: [154, 206, 360], car2: [168, 220, 359], car3: [154, 206, 358], truck: [150, 202, 377], barrier: [314, 366, 166],
+    it_coin: [100, 128, 128], it_fuel: [100, 128, 128], it_repair: [100, 128, 128], it_shield: [100, 128, 128], it_magnet: [100, 128, 128], it_multiplier: [100, 128, 128],
     boss0: [308, 366, 522], boss1: [347, 405, 494], boss2: [310, 367, 475] };
 /* 배경: side는 왼쪽·오른쪽 풍경을 붙인 그림(split에서 나뉨) */
 const BIOMES = [
@@ -774,12 +789,12 @@ function hasBiomeArt() { return BIOMES.every(b => ART['side_' + b.id] && ART['ro
 
 /* ===== 스킨 ===== */
 const SKINS = [
-    { id: 'cyan',    name: '시안',      price: 0,    body: '#00f3ff', trim: '#ffffff' },
-    { id: 'pink',    name: '핑크',      price: 200,  body: '#ff007f', trim: '#ffffff' },
-    { id: 'purple',  name: '퍼플',      price: 400,  body: '#9d00ff', trim: '#ffe600' },
-    { id: 'yellow',  name: '옐로우',    price: 600,  body: '#ffe600', trim: '#ff4400' },
-    { id: 'green',   name: '그린',      price: 800,  body: '#00ff66', trim: '#00f3ff' },
-    { id: 'rainbow', name: '레인보우',  price: 1500, body: 'rainbow', trim: '#ffffff' }
+    { id: 'cyan',    name: '시안',      price: 0,    body: '#00f3ff', trim: '#ffffff', perk: '균형 잡힌 기본형', p: {} },
+    { id: 'pink',    name: '핑크',      price: 300,  body: '#ff007f', trim: '#ffffff', perk: '부스터 소모 -15%', p: { boost: 0.85 } },
+    { id: 'purple',  name: '퍼플',      price: 500,  body: '#9d00ff', trim: '#ffe600', perk: '코인 +20%', p: { gold: 0.2 } },
+    { id: 'yellow',  name: '옐로우',    price: 700,  body: '#ffe600', trim: '#ff4400', perk: '좌우 이동 +12%', p: { handle: 1.12 } },
+    { id: 'green',   name: '그린',      price: 900,  body: '#00ff66', trim: '#00f3ff', perk: '연료 소모 -15%', p: { fuel: 0.85 } },
+    { id: 'rainbow', name: '레인보우',  price: 2500, body: 'rainbow', trim: '#ffffff', perk: '모든 능력 +10% · 체력 +20', p: { boost: 0.9, gold: 0.1, handle: 1.1, fuel: 0.9, hp: 20 } }
 ];
 let ownedSkins = Store.get('nr_skins', ['cyan']) || ['cyan'];
 if (!Array.isArray(ownedSkins)) ownedSkins = ['cyan'];
@@ -788,6 +803,7 @@ let selectedSkin = Store.get('nr_selected_skin', 'cyan') || 'cyan';
 if (ownedSkins.indexOf(selectedSkin) < 0) selectedSkin = 'cyan';
 let coinBank = Store.get('nr_coinbank', 0) || 0;
 
+function skinPerk(k, d) { const x = (SKINS.find(q => q.id === selectedSkin) || SKINS[0]).p[k]; return x === undefined ? d : x; }
 function getSkinColors() {
     const skin = SKINS.find(s => s.id === selectedSkin) || SKINS[0];
     if (skin.body === 'rainbow') {
@@ -799,25 +815,25 @@ function getSkinColors() {
 
 /* ===== 강화 ===== */
 const UPGRADES = [
-    { id: 'fuel',   icon: '⛽', name: '연료 효율',   desc: '연료 소모 -7% / 레벨',        max: 8, base: 100 },
-    { id: 'boost',  icon: '🔥', name: '부스터 효율', desc: '부스터 소모 -7% / 레벨',      max: 8, base: 120 },
-    { id: 'handle', icon: '🏍️', name: '핸들링',      desc: '좌우 이동 속도 +5% / 레벨',   max: 6, base: 150 },
-    { id: 'power',  icon: '🛡️', name: '파워업 지속', desc: '실드·자석·x2 지속 +12% / 레벨', max: 6, base: 180 },
-    { id: 'gold',   icon: '💰', name: '코인 보너스', desc: '게임 종료 시 코인 +10% / 레벨', max: 10, base: 200 },
-    { id: 'skill',  icon: '⚡', name: '스킬 쿨다운', desc: 'EMP 쿨타임 -2.5초 / 레벨 (기본 30초)', max: 6, base: 250 },
-    { id: 'armor',  icon: '🔩', name: '차체 강화',   desc: '최대 체력 +20 / 레벨',         max: 8, base: 150 },
-    { id: 'start',  icon: '✨', name: '시작 실드',   desc: '시작 시 실드 4초 / 레벨',     max: 3, base: 400 }
+    { id: 'fuel',   icon: '⛽', name: '연료 효율',   desc: '연료 소모 -7% / 레벨',        max: 8, base: 60 },
+    { id: 'boost',  icon: '🔥', name: '부스터 효율', desc: '부스터 소모 -7% / 레벨',      max: 8, base: 70 },
+    { id: 'handle', icon: '🏍️', name: '핸들링',      desc: '좌우 이동 속도 +5% / 레벨',   max: 6, base: 90 },
+    { id: 'power',  icon: '🛡️', name: '파워업 지속', desc: '실드·자석·x2 지속 +12% / 레벨', max: 6, base: 110 },
+    { id: 'gold',   icon: '💰', name: '코인 보너스', desc: '게임 종료 시 코인 +20% / 레벨', max: 5, base: 120 },
+    { id: 'skill',  icon: '⚡', name: '스킬 쿨다운', desc: 'EMP 쿨타임 -2.5초 / 레벨 (기본 30초)', max: 6, base: 150 },
+    { id: 'armor',  icon: '🔩', name: '차체 강화',   desc: '최대 체력 +20 / 레벨',         max: 8, base: 90 },
+    { id: 'start',  icon: '✨', name: '시작 실드',   desc: '시작 시 실드 4초 / 레벨',     max: 3, base: 240 }
 ];
 let upgrades = Store.get('nr_upgrades', {}) || {};
 function upLv(id) { return Math.max(0, Math.min(upgrades[id] | 0, (UPGRADES.find(u => u.id === id) || { max: 0 }).max)); }
-function upCost(u) { return Math.round(u.base * Math.pow(1.55, upLv(u.id)) / 10) * 10; }
-function upFuelMul() { return 1 - 0.07 * upLv('fuel'); }
-function upBoostMul() { return 1 - 0.07 * upLv('boost'); }
-function upHandleMul() { return 1 + 0.05 * upLv('handle'); }
+function upCost(u) { return Math.round(u.base * Math.pow(1.35, upLv(u.id)) / 10) * 10; }
+function upFuelMul() { return (1 - 0.07 * upLv('fuel')) * skinPerk('fuel', 1); }
+function upBoostMul() { return (1 - 0.07 * upLv('boost')) * skinPerk('boost', 1); }
+function upHandleMul() { return (1 + 0.05 * upLv('handle')) * skinPerk('handle', 1); }
 function upPowerMul() { return 1 + 0.12 * upLv('power'); }
-function upGoldMul() { return 1 + 0.10 * upLv('gold'); }
+function upGoldMul() { return 1 + 0.20 * upLv('gold') + skinPerk('gold', 0); }
 function skillMax() { return 30 - 2.5 * upLv('skill'); }
-function upMaxHp() { return 100 + 20 * upLv('armor'); }
+function upMaxHp() { return 100 + 20 * upLv('armor') + skinPerk('hp', 0); }
 function upStartShield() { return 4 * upLv('start'); }
 
 /* ===== 일일 챌린지 ===== */
@@ -832,7 +848,7 @@ const DAILY_POOL = [
     { id: 'sc20k', name: '20,000점 달성', target: 20000, tracker: 'score', mode: 'best', reward: 250, icon: '⭐' },
     { id: 'ds2k', name: '2,000m 주행', target: 2000, tracker: 'distance', mode: 'best', reward: 120, icon: '🛣️' },
     { id: 'ds4k', name: '4,000m 주행', target: 4000, tracker: 'distance', mode: 'best', reward: 220, icon: '🛣️' },
-    { id: 'co30', name: '코인 30개 수집', target: 30, tracker: 'coins', mode: 'cumulative', reward: 130, icon: '🪙' },
+    { id: 'co30', name: '코인 150개 수집', target: 150, tracker: 'coins', mode: 'cumulative', reward: 130, icon: '🪙' },
     { id: 'bs1', name: 'BOSS 1회 격파', target: 1, tracker: 'bossKills', mode: 'cumulative', reward: 300, icon: '👹' }
 ];
 let dailyDirty = false;
@@ -967,7 +983,7 @@ function recordSnapshot(dt) {
     replayBuffer.push({
         px: player.x, py: player.y, pt: player.tilt, pw: player.isWheelie ? 1 : 0,
         obs: obstacles.slice(0, 12).map(o => ({ x: o.x, y: o.y, w: o.width, h: o.height, c: o.color, t: o.type, s: o.smashed, k: o.blink, n: o.kind })),
-        its: items.slice(0, 6).map(i => ({ x: i.x, y: i.y, t: i.type, r: i.radius })),
+        its: items.slice(0, 16).map(i => ({ x: i.x, y: i.y, t: i.type, r: i.radius })),
         boss: bossState ? { kind: bossState.kind, x: bossState.x, y: bossState.y, w: bossState.w, h: bossState.h, hp: bossState.hp, maxHp: bossState.maxHp } : null
     });
     if (replayBuffer.length > REPLAY_MAX) replayBuffer.shift();
@@ -1045,7 +1061,7 @@ function spawnBoss() {
         kind,
         w: bw,
         h: bw * (body[2] - 58) / body[0],
-        timeLeft: 12,
+        timeLeft: 20,
         wobble: 0,
         hitCooldown: 0
     };
@@ -1072,7 +1088,7 @@ function updateBoss(dt) {
     const fill = document.getElementById('boss-fill');
     if (fill) fill.style.width = ((b.hp / b.maxHp) * 100) + '%';
     if (b.timeLeft <= 0) {
-        bossState = null;
+        bossState = null; resetEncounters();
         const el = document.getElementById('boss-bar');
         if (el) el.classList.add('hidden');
         showMilestone('보스가 도망쳤습니다...');
@@ -1100,7 +1116,7 @@ function updateBoss(dt) {
                     size: 3 + Math.random() * 4, color: '#ff4400', alpha: 1, life: 0.5 });
             }
             if (b.hp <= 0) {
-                score += 1000; coinsCollected += 5; bossKills++;
+                score += 1000; coinsCollected += 60; bossKills++; addFloatingText(b.x, b.y, '💰 코인 +60', '#ffe600');
                 player.hp = Math.min(player.maxHp, player.hp + 25); addFloatingText(player.x, player.y - 70, '🔧 수리 +25 HP', '#00ff66');
                 trackDailyProgress('bossKills', 1);
                 showMilestone('🏆 BOSS 격파! +1000');
@@ -1110,7 +1126,7 @@ function updateBoss(dt) {
                     particles.push({ x: b.x, y: b.y, vx: Math.cos(a)*s, vy: Math.sin(a)*s,
                         size: 4 + Math.random() * 5, color: ['#ffe600','#ff4400','#ff007f','#ffffff'][Math.floor(Math.random()*4)], alpha: 1, life: 0.8 });
                 }
-                bossState = null;
+                bossState = null; resetEncounters();
                 const el = document.getElementById('boss-bar');
                 if (el) el.classList.add('hidden');
                 nextBossDistance += BOSS_INTERVAL;
@@ -1127,6 +1143,687 @@ function updateBoss(dt) {
             if (damagePlayer(35, '보스 트럭에 치였습니다!')) return;
         }
     }
+}
+
+/* ===== 보스 공격과 경찰차 추격 ===== */
+let bai_owner = null, bai_attack = null, bai_wait = 1;
+let bai_emp = false, bai_clock = 0;
+let pol_car = null, pol_next = 1500, pol_emp = false, pol_clock = 0;
+
+function resetEncounters() {
+    bai_owner = bai_attack = pol_car = null;
+    bai_wait = 1;
+    bai_clock = pol_clock = 0;
+    bai_emp = pol_emp = skillWave != null;
+    pol_next = Math.max(2000, distance + 700);
+}
+
+function bai_clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+}
+
+function bai_lane(x) {
+    return bai_clamp(Math.floor((x - road.x) / road.laneWidth), 0, 3);
+}
+
+function bai_center(lane) {
+    return road.x + road.laneWidth * (lane + 0.5);
+}
+
+function bai_ease(t) {
+    t = bai_clamp(t, 0, 1);
+    return t * t * (3 - 2 * t);
+}
+
+function bai_rect(x, y, hw, hh) {
+    return Math.abs(player.x - x) < hw + player.width * 0.42 &&
+           Math.abs(player.y - y) < hh + player.height * 0.42;
+}
+
+function bai_circle(x, y, r) {
+    const dx = Math.max(0, Math.abs(player.x - x) - player.width * 0.42);
+    const dy = Math.max(0, Math.abs(player.y - y) - player.height * 0.42);
+    return dx * dx + dy * dy <= r * r;
+}
+
+function bai_hit(reason, dmg = 20) {
+    if (player.invuln > 0) return false;
+    if (player.shield > 0) {
+        player.shield = 0;
+        return false;
+    }
+    return damagePlayer(dmg, reason) === true;
+}
+
+function bai_burst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 55 + Math.random() * 190;
+        particles.push({
+            x, y,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v,
+            size: 2 + Math.random() * 4,
+            color, alpha: 1, life: 0.5
+        });
+    }
+}
+
+function bai_glow(x, y, r, color, alpha = 1) {
+    ctx.save();
+    ctx.fillStyle = color;
+    for (let i = 3; i >= 1; i--) {
+        ctx.globalAlpha = alpha * (i === 1 ? 0.9 : 0.15);
+        ctx.beginPath();
+        ctx.arc(x, y, r * i, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+function bai_stroke(color, size = 2) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha *= 0.2;
+    ctx.lineWidth = size * 4;
+    ctx.stroke();
+    ctx.globalAlpha *= 5;
+    ctx.lineWidth = size;
+    ctx.stroke();
+    ctx.restore();
+}
+
+function bai_column(x, w, top, bottom, color, time, up = false) {
+    if (bottom <= top) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(road.x, 0, road.width, height);
+    ctx.clip();
+
+    const pulse = 0.5 + 0.5 * Math.sin(time * 19);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.12 + pulse * 0.19;
+    ctx.fillRect(x - w / 2, top, w, bottom - top);
+
+    ctx.globalAlpha = 0.65 + pulse * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, top);
+    ctx.lineTo(x - w / 2, bottom);
+    ctx.moveTo(x + w / 2, top);
+    ctx.lineTo(x + w / 2, bottom);
+    bai_stroke(color, 2);
+
+    const s = Math.min(w * 0.22, 18);
+    const dir = up ? -1 : 1;
+    for (let y = top + 22; y < bottom - 10; y += 52) {
+        ctx.beginPath();
+        ctx.moveTo(x - s, y - dir * s * 0.5);
+        ctx.lineTo(x, y + dir * s * 0.5);
+        ctx.lineTo(x + s, y - dir * s * 0.5);
+        bai_stroke(color, 2.5);
+    }
+    ctx.restore();
+}
+
+function bai_finish() {
+    bai_attack = null;
+    bai_wait = 1.6 + Math.random() * 0.6;
+}
+
+function bai_start(b) {
+    const L = road.laneWidth;
+    const lane = bai_lane(player.x);
+
+    if (b.kind === 0) {
+        const half = b.w / 2;
+        const x = bai_clamp(player.x, road.x + half, road.x + road.width - half);
+        bai_attack = {
+            kind: 0, t: 0, x, startX: b.x,
+            endX: bai_clamp(x, width / 2 - road.width * 0.22,
+                               width / 2 + road.width * 0.22),
+            direction: Math.cos(b.wobble) < 0 ? -1 : 1
+        };
+        sound.playTone(160, 310, 0.22, 'sawtooth', 0.055);
+    } else if (b.kind === 1) {
+        const lanes = [lane];
+        if (b.hp === 1) {
+            const other = lane === 0 ? 1 : lane === 3 ? 2 :
+                          lane + (Math.random() < 0.5 ? -1 : 1);
+            lanes.push(other);
+        }
+        bai_attack = {
+            kind: 1, t: 0, hit: false,
+            claws: lanes.map(n => ({ x: bai_center(n), y: b.y }))
+        };
+        sound.playTone(350, 620, 0.18, 'square', 0.04);
+    } else {
+        // 두 차로 안에 표적을 모아 회피 공간 확보
+        const other = lane === 0 ? 1 : lane === 3 ? 2 :
+                      lane + (Math.random() < 0.5 ? -1 : 1);
+        const r = L * 0.41;
+        const targets = [{
+            x: bai_clamp(player.x, road.x + r, road.x + road.width - r),
+            y: player.y
+        }];
+        for (let i = 0; i < 2; i++) {
+            const n = i === 0 ? other : (Math.random() < 0.5 ? lane : other);
+            let y = height * (0.36 + Math.random() * 0.48);
+            for (let k = 0; k < 8; k++) {
+                if (targets.every(p =>
+                    Math.hypot(p.x - bai_center(n), p.y - y) > r * 2.1
+                )) break;
+                y = height * (0.32 + Math.random() * 0.54);
+            }
+            targets.push({ x: bai_center(n), y });
+        }
+        bai_attack = {
+            kind: 2, t: 0, r,
+            targets: targets.map((p, i) => ({
+                ...p, impact: 1 + i * 0.16, exploded: false, hit: false
+            }))
+        };
+        sound.playTone(620, 940, 0.15, 'sine', 0.07);
+    }
+}
+
+function updateBossAI(b, dt) {
+    if (!b || b !== bossState) {
+        bai_owner = bai_attack = null;
+        bai_wait = 1;
+        return false;
+    }
+
+    dt = Math.max(0, dt);
+    bai_clock += dt;
+
+    if (bai_owner !== b) {
+        bai_owner = b;
+        bai_attack = null;
+        bai_wait = 1;
+    }
+
+    const emp = skillWave != null;
+    const fired = emp && !bai_emp;
+    bai_emp = emp;
+
+    if (fired && bai_attack && bai_attack.kind !== 0) {
+        bai_finish();
+        return false;
+    }
+
+    if (!bai_attack) {
+        if (b.y < b.targetY - 5 || b.timeLeft <= 1.5) return false;
+        bai_wait -= dt;
+        if (bai_wait <= 0 && !fired) bai_start(b);
+        return false;
+    }
+
+    const a = bai_attack;
+    const prev = a.t;
+    a.t += dt;
+    const t = a.t;
+    const L = road.laneWidth;
+
+    if (a.kind === 0) {
+        // 조준 → 돌진 → 정지 → 복귀 → 기절
+        const warn = 0.9, down = 1.35, pause = 1.6, back = 2.3;
+        const low = height * 0.80;
+
+        if (t < warn) {
+            b.x = a.startX + (a.x - a.startX) * bai_ease(t / warn);
+            b.y = b.targetY;
+        } else if (t < down) {
+            b.x = a.x;
+            b.y = b.targetY + (low - b.targetY) * bai_ease((t - warn) / 0.45);
+        } else if (t < pause) {
+            b.x = a.x;
+            b.y = low;
+        } else if (t < back) {
+            const f = bai_ease((t - pause) / 0.7);
+            b.x = a.x + (a.endX - a.x) * f;
+            b.y = low + (b.targetY - low) * f;
+        } else {
+            b.x = a.endX;
+            b.y = b.targetY;
+        }
+
+        if (prev < warn && t >= warn) {
+            sound.playTone(220, 65, 0.38, 'sawtooth', 0.09);
+        }
+        if (prev < down && t >= down) {
+            if (shakeEnabled) cameraShake = Math.max(cameraShake, 7);
+            bai_burst(b.x, low, '#ff653c', 12);
+        }
+
+        if (t >= back) {
+            const angle = Math.asin(bai_clamp(
+                (b.x - width / 2) / (road.width * 0.22), -1, 1
+            ));
+            b.wobble = a.direction > 0 ? angle : Math.PI - angle;
+            if (t >= back + 0.8) bai_finish();
+        }
+    } else if (a.kind === 1) {
+        const warn = 0.9, travel = 0.62, retract = 0.68;
+        const base = b.y + b.h * 0.32;
+        const bottom = height + L * 0.3;
+
+        if (t < warn) return false;
+        if (prev < warn) {
+            sound.playTone(710, 160, 0.3, 'sawtooth', 0.055);
+        }
+
+        const u = t - warn;
+        const f = u < travel
+            ? bai_clamp(u / travel, 0, 1)
+            : 1 - bai_ease((u - travel) / retract);
+
+        for (const claw of a.claws) {
+            claw.y = base + (bottom - base) * f;
+            const cable = bai_rect(
+                claw.x, (base + claw.y) / 2, L * 0.055,
+                Math.abs(claw.y - base) / 2
+            );
+            const head = bai_rect(claw.x, claw.y, L * 0.27, L * 0.23);
+
+            if (!a.hit && player.invuln <= 0 && (cable || head)) {
+                a.hit = true;
+                if (bai_hit('보스 집게에 걸렸습니다!')) return true;
+            }
+        }
+        if (u >= travel + retract) bai_finish();
+    } else {
+        for (const p of a.targets) {
+            const age = t - p.impact;
+            if (age < 0) continue;
+
+            if (!p.exploded) {
+                p.exploded = true;
+                bai_burst(p.x, p.y, '#ff873c', 14);
+                sound.playTone(150, 40, 0.18, 'sawtooth', 0.075);
+                if (shakeEnabled) cameraShake = Math.max(cameraShake, 4);
+            }
+
+            if ((age < 0.25 || prev < p.impact) && !p.hit &&
+                player.invuln <= 0 && bai_circle(p.x, p.y, a.r)) {
+                p.hit = true;
+                if (bai_hit('보스 미사일에 맞았습니다!')) return true;
+            }
+        }
+        if (t >= a.targets[a.targets.length - 1].impact + 0.25) bai_finish();
+    }
+    return false;
+}
+
+function drawBossAI(b, under) {
+    const a = bai_attack;
+    if (!b || b !== bossState || b !== bai_owner || !a) return;
+
+    const t = a.t, L = road.laneWidth;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (a.kind === 0) {
+        if (under && t < 0.9) {
+            bai_column(a.x, b.w, b.targetY, height, '#ff264d', t);
+        }
+        if (under && t >= 0.9 && t < 1.35) {
+            const g = ctx.createLinearGradient(0, b.targetY, 0, b.y + 1);
+            g.addColorStop(0, 'rgba(255,30,65,0)');
+            g.addColorStop(1, 'rgba(255,45,65,0.38)');
+            ctx.fillStyle = g;
+            ctx.fillRect(b.x - b.w * 0.45, b.targetY, b.w * 0.9, b.y - b.targetY);
+        }
+        if (!under && t >= 2.3) {
+            for (let i = 0; i < 4; i++) {
+                const angle = t * 6 + i * Math.PI / 2;
+                const x = b.x + Math.cos(angle) * b.w * 0.4;
+                const y = b.y - b.h * 0.48 + Math.sin(angle) * L * 0.12;
+                const r = L * 0.105;
+                bai_glow(x, y, r * 0.55, '#ffe44c', 0.7);
+                ctx.fillStyle = '#fff497';
+                ctx.beginPath();
+                for (let j = 0; j < 10; j++) {
+                    const q = angle + j * Math.PI / 5;
+                    const s = j % 2 ? r * 0.42 : r;
+                    const px = x + Math.cos(q) * s;
+                    const py = y + Math.sin(q) * s;
+                    if (j === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+    } else if (a.kind === 1 && under) {
+        const base = b.y + b.h * 0.32;
+        for (const claw of a.claws) {
+            if (t < 0.9) {
+                bai_column(claw.x, L * 0.9, base, height, '#ff941f', t);
+                continue;
+            }
+
+            const x = claw.x, y = claw.y;
+            ctx.beginPath();
+            ctx.moveTo(x, base);
+            ctx.lineTo(x, y);
+            bai_stroke('#ff8a1f', L * 0.075);
+
+            ctx.save();
+            ctx.setLineDash([5, 7]);
+            ctx.lineDashOffset = -t * 85;
+            ctx.strokeStyle = '#fff0ab';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(x, y);
+            for (const side of [-1, 1]) {
+                ctx.beginPath();
+                ctx.moveTo(0, -L * 0.14);
+                ctx.lineTo(side * L * 0.23, -L * 0.04);
+                ctx.lineTo(side * L * 0.21, L * 0.15);
+                ctx.lineTo(side * L * 0.075, L * 0.24);
+                bai_stroke('#ff9b32', L * 0.075);
+                ctx.strokeStyle = '#fff0bf';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+            bai_glow(0, -L * 0.1, L * 0.065, '#ffbd42');
+            ctx.restore();
+        }
+    } else if (a.kind === 2) {
+        for (const p of a.targets) {
+            const age = t - p.impact;
+            const r = a.r;
+
+            if (under && age < 0) {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 21);
+                ctx.fillStyle = 'rgba(255,38,75,0.28)';
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.fill();
+                bai_stroke('#ff355b', 2.5);
+
+                ctx.beginPath();
+                ctx.arc(0, 0, r * bai_clamp(-age / p.impact, 0, 1), 0, Math.PI * 2);
+                bai_stroke('#ffca54', 1.5);
+                for (let i = 0; i < 4; i++) {
+                    ctx.rotate(Math.PI / 2);
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.52, 0);
+                    ctx.lineTo(r * 1.12, 0);
+                    bai_stroke('#ff677d', 2);
+                }
+                ctx.restore();
+            }
+
+            if (!under && age >= -0.32 && age < 0) {
+                const u = 1 + age / 0.32;
+                const y = -L + (p.y + L) * u * u;
+                ctx.save();
+                ctx.translate(p.x, y);
+                bai_glow(0, -L * 0.29, L * 0.075, '#ff9238');
+                ctx.fillStyle = '#ff7337';
+                ctx.beginPath();
+                ctx.moveTo(-L * 0.065, -L * 0.19);
+                ctx.lineTo(0, -L * (0.4 + 0.06 * Math.sin(t * 70)));
+                ctx.lineTo(L * 0.065, -L * 0.19);
+                ctx.fill();
+                ctx.fillStyle = '#e7f7ff';
+                ctx.fillRect(-L * 0.075, -L * 0.21, L * 0.15, L * 0.25);
+                ctx.fillStyle = '#ff304e';
+                ctx.beginPath();
+                ctx.moveTo(-L * 0.075, L * 0.04);
+                ctx.lineTo(0, L * 0.16);
+                ctx.lineTo(L * 0.075, L * 0.04);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if (!under && age >= 0 && age < 0.25) {
+                const u = age / 0.25;
+                ctx.save();
+                ctx.globalAlpha = 1 - u * 0.75;
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+                g.addColorStop(0, '#fffbd0');
+                g.addColorStop(0.4, '#ffbd38');
+                g.addColorStop(0.8, '#ff5228');
+                g.addColorStop(1, 'rgba(255,30,45,0.35)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, r * (0.4 + u * 0.6), 0, Math.PI * 2);
+                bai_stroke('#fff19a', 3);
+                ctx.restore();
+            }
+        }
+    }
+
+    ctx.restore();
+}
+
+function pol_escapeOpen() {
+    const lane = bai_lane(player.x);
+    for (const n of [lane - 1, lane + 1]) {
+        if (n < 0 || n > 3) continue;
+        if (!obstacles.some(o =>
+            !o.smashed && (o.lane ?? bai_lane(o.x)) === n &&
+            Math.abs(o.y - player.y) < 180
+        )) return true;
+    }
+    return false;
+}
+
+function pol_leave(p, reward) {
+    if (p.phase === 'leave') return;
+    p.phase = 'leave';
+    p.t = 0;
+    p.fromY = p.y;
+    p.reward = reward && !p.hit;
+}
+
+function pol_schedule() {
+    pol_next = distance + 1400 + Math.random() * 600;
+}
+
+function updatePolice(dt) {
+    if (gameState !== 'PLAYING') return false;
+    dt = Math.max(0, dt);
+    pol_clock += dt;
+
+    const emp = skillWave != null;
+    const fired = emp && !pol_emp;
+    pol_emp = emp;
+    const L = road.laneWidth;
+    const w = L * 0.57;
+    const home = height * 0.86;
+    const below = height + w + 8;
+
+    if (!pol_car) {
+        if (bossState || distance < pol_next || fired) return false;
+        pol_car = {
+            phase: 'alert', t: 0, elapsed: 0,
+            x: bai_center(bai_lane(player.x)), y: below,
+            count: 0, hit: false, lungeHit: false,
+            next: 0.55, reward: false
+        };
+        pol_schedule();
+        addFloatingText(player.x, player.y - player.height * 0.7,
+                        '🚨 경찰차가 쫓아와요!', '#64d9ff');
+        sound.playTone(450, 900, 0.28, 'sine', 0.08);
+        return false;
+    }
+
+    const p = pol_car;
+
+    if (bossState) {
+        p.reward = false;
+        if (p.phase === 'alert') {
+            pol_car = null;
+            return false;
+        }
+        pol_leave(p, false);
+    }
+
+    if (fired && !bossState && p.phase !== 'leave') {
+        const y = Math.min(p.y, height - 16);
+        bai_burst(p.x, y, '#37beff', 17);
+        bai_burst(p.x, y, '#ff355b', 17);
+        score += 300;
+        addFloatingText(p.x, y - 35, '경찰차 무력화! +300', '#73edff');
+        sound.playTone(760, 100, 0.3, 'sawtooth', 0.065);
+        if (shakeEnabled) cameraShake = Math.max(cameraShake, 5);
+        pol_car = null;
+        return false;
+    }
+
+    p.t += dt;
+
+    if (p.phase === 'alert') {
+        if (p.t >= 1.2) {
+            p.phase = 'enter';
+            p.t = 0;
+            p.x = bai_center(bai_lane(player.x));
+        }
+        return false;
+    }
+
+    if (p.phase === 'leave') {
+        p.y = p.fromY + (below - p.fromY) * bai_ease(p.t / 0.65);
+        if (p.t >= 0.65) {
+            if (p.reward && !bossState) {
+                score += 500; coinsCollected += 20;
+                addFloatingText(player.x, player.y - player.height * 0.65,
+                                '따돌리기 성공! +500 · 코인 +20', '#71ffcc');
+            }
+            pol_car = null;
+        }
+        return false;
+    }
+
+    if (p.phase === 'enter' || p.phase === 'follow') {
+        const target = bai_clamp(player.x, road.x + w / 2,
+                                 road.x + road.width - w / 2);
+        const step = L * 1.1 * dt;
+        p.x += bai_clamp((target - p.x) * (1 - Math.exp(-3.4 * dt)),
+                         -step, step);
+    }
+
+    if (p.phase === 'enter') {
+        p.y = below + (home - below) * bai_ease(p.t / 0.55);
+        if (p.t >= 0.55) {
+            p.phase = 'follow';
+            p.t = 0;
+            p.y = home;
+        }
+        return false;
+    }
+
+    p.elapsed += dt;
+    if (p.elapsed >= 7) {
+        pol_leave(p, true);
+        return false;
+    }
+
+    if (p.phase === 'follow') {
+        p.y = home;
+        if (p.count < 3 && p.elapsed >= p.next &&
+            p.elapsed <= 5.35 && pol_escapeOpen()) {
+            p.phase = 'warn';
+            p.t = 0;
+            p.lungeHit = false;
+            sound.playTone(580, 1050, 0.17, 'square', 0.035);
+        }
+    } else if (p.phase === 'warn') {
+        // 회피로가 막히면 경고를 유지
+        if (p.t >= 0.8 && pol_escapeOpen() && p.elapsed <= 6.15) {
+            p.phase = 'rush';
+            p.t = 0;
+            p.count++;
+            sound.playTone(240, 540, 0.28, 'sawtooth', 0.055);
+        } else if (p.elapsed > 6.15) {
+            p.phase = 'follow';
+            p.t = 0;
+        }
+    } else if (p.phase === 'rush') {
+        const top = height * 0.70;
+        if (p.t < 0.35) {
+            p.y = home + (top - home) * bai_ease(p.t / 0.35);
+        } else {
+            p.y = top + (home - top) * bai_ease((p.t - 0.35) / 0.5);
+        }
+
+        if (!p.lungeHit && player.invuln <= 0 &&
+            bai_rect(p.x, p.y, w * 0.43, w * 0.87)) {
+            p.lungeHit = true;
+            p.hit = true;
+            if (bai_hit('경찰차에 받혔습니다!', 15)) return true;
+        }
+
+        if (p.t >= 0.85) {
+            p.y = home;
+            p.phase = 'follow';
+            p.t = 0;
+            p.next = Math.max(p.elapsed + 0.25, 0.55 + p.count * 2.15);
+        }
+    }
+    return false;
+}
+
+function drawPolice() {
+    const p = pol_car;
+    if (!p) return;
+
+    const L = road.laneWidth;
+    const w = L * 0.57;
+    const flash = Math.floor(pol_clock * 8) % 2 === 0;
+    const red = '#ff244b', blue = '#268aff';
+
+    ctx.save();
+
+    if (p.phase === 'alert') {
+        for (let i = 0; i < 2; i++) {
+            const x = road.x + road.width * i / 2;
+            const active = i === (flash ? 0 : 1);
+            const color = i === 0 ? red : blue;
+            const g = ctx.createLinearGradient(0, height - 105, 0, height);
+            g.addColorStop(0, 'rgba(0,0,0,0)');
+            g.addColorStop(1, color);
+            ctx.fillStyle = g;
+            ctx.globalAlpha = active ? 0.62 : 0.15;
+            ctx.fillRect(x, height - 105, road.width / 2, 105);
+            ctx.globalAlpha = active ? 1 : 0.4;
+            ctx.beginPath();
+            ctx.moveTo(x + 3, height - 5);
+            ctx.lineTo(x + road.width / 2 - 3, height - 5);
+            bai_stroke(color, 4);
+        }
+        ctx.restore();
+        return;
+    }
+
+    if (p.phase === 'warn') {
+        bai_column(p.x, L * 0.92, height * 0.70 - w,
+                   height, flash ? red : blue, p.t, true);
+    }
+
+    ctx.translate(p.x, p.y);
+    drawArt('car3', w);
+
+    const r = w * 0.085;
+    const y = w * 0.08;
+
+    bai_glow(-w * 0.22, y, r, red, flash ? 1 : 0.28);
+    bai_glow(w * 0.22, y, r, blue, flash ? 0.28 : 1);
+    bai_glow(flash ? -w * 0.22 : w * 0.22, y, r * 0.42, '#ffffff', 0.95);
+
+    ctx.restore();
 }
 
 /* ===== DOM ===== */
@@ -1239,6 +1936,8 @@ function startGame() {
     obstacles = []; items = []; particles = []; floatingTexts = []; speedLines = []; rainDrops = [];
     replayBuffer = []; replayPlayback = null;
     bossState = null;
+    resetEncounters();
+    rideTime = 0; tipHold = 0; document.getElementById('ride-tip').classList.remove('on');
     biomeNow = biomePrev = 0; biomeEdge = 1e9;
     stay.x = player.x; stay.t = 0; lastFuelSpawn = 0;
     try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
@@ -1334,6 +2033,26 @@ function endReplayAndShowGameOver() {
     setTimeout(() => {
         if (gameState === 'GAMEOVER') gameoverScreen.classList.remove('hidden');
     }, 200);
+}
+
+/* ===== 달리면서 알려 주는 도움말 (각각 한 번만) ===== */
+let tipsSeen = Store.get('nr_tips', {}) || {}, tipHold = 0, rideTime = 0;
+function rideTip(id, text) {
+    if (tipsSeen[id] || tipHold > 0) return;
+    tipsSeen[id] = 1; Store.set('nr_tips', tipsSeen); tipHold = 3.6;
+    const el = document.getElementById('ride-tip'); el.textContent = text; el.classList.add('on');
+}
+function updateTips(dt) {
+    rideTime += dt;
+    if (tipHold > 0) { tipHold -= dt; if (tipHold <= 0.5) document.getElementById('ride-tip').classList.remove('on'); return; }
+    if (bossState) return;
+    if (rideTime > 0.6) rideTip('move', IS_TOUCH ? '화면을 끌어서 차를 피하세요' : '방향키로 차를 피하세요');
+    if (obstacles.some(o => o.type === 'barrier' && !o.smashed && o.y > 40 && o.y < height * 0.4)) rideTip('barrier', '바리케이드는 🔥 부스트로 뚫을 수 있어요');
+    if (fuel < 70) rideTip('fuel', '⛽ 초록색 연료통을 먹어야 계속 달려요');
+    if (nearMissCount > 0) rideTip('near', '움직여서 아슬아슬하게 피하면 콤보 점수!');
+    if (skillCd <= 0 && rideTime > 14) rideTip('emp', (IS_TOUCH ? '⚡ EMP 버튼' : '⚡ E 키') + ': 앞의 차를 모두 부숴요');
+    const it = items.find(i => i.y > 30 && (i.type === 'shield' || i.type === 'magnet' || i.type === 'multiplier'));
+    if (it) rideTip(it.type, it.type === 'shield' ? '🛡️ 실드: 한 번 부딪혀도 괜찮아요' : it.type === 'magnet' ? '🧲 자석: 코인과 연료를 끌어와요' : '✨ 2배: 점수가 두 배예요');
 }
 
 /* ===== 한자리 버티기 감지 ===== */
@@ -1446,7 +2165,16 @@ function spawnItem() {
     else if (roll < 0.15 + (fuel < 45 ? 0.55 : 0.28)) type = 'fuel';
     else type = 'coin';
     if (type === 'fuel') lastFuelSpawn = 0;
-    items.push({ type, x: laneCenterX, y: -40, radius: 15, pulse: 0 });
+    if (type === 'coin') {   // 코인은 줄지어 나온다. 가끔 옆 차선으로 휘어진다
+        const n = 5 + Math.floor(Math.random() * 4);
+        const dir = Math.random() < 0.45 ? (lane === 0 ? 1 : lane === 3 ? -1 : (Math.random() < 0.5 ? -1 : 1)) : 0;
+        for (let i = 0; i < n; i++) {
+            const k = i / (n - 1), bend = dir * road.laneWidth * k * k * (3 - 2 * k);
+            items.push({ type, x: laneCenterX + bend, y: -40 - i * 40, radius: 13, pulse: -i * 0.5 });
+        }
+        return;
+    }
+    items.push({ type, x: laneCenterX, y: -40, radius: 17, pulse: 0 });
 }
 function addFloatingText(x, y, text, color) {
     floatingTexts.push({ x, y, text, color, alpha: 1, vy: -65, life: 0.95 });
@@ -1467,6 +2195,7 @@ function update(dt) {
     if (gameState !== 'PLAYING') return;
     recordSnapshot(dt);
     updateStay(dt);
+    updateTips(dt);
     lastFuelSpawn += dt;
     speedMultiplier = Math.min(2.35, 1.0 + distance / 5200);
     const wantsBoost = keys.Space;
@@ -1592,7 +2321,7 @@ function update(dt) {
         obstacleSpawnTimer -= dt;
         if (obstacleSpawnTimer <= 0) {
             spawnObstacle();
-            obstacleSpawnTimer = Math.max(0.42, 1.05 / speedMultiplier) + Math.random() * 0.35;
+            obstacleSpawnTimer = Math.max(0.46, 1.2 / speedMultiplier) + Math.random() * 0.4;
         }
     }
     itemSpawnTimer -= dt;
@@ -1600,6 +2329,9 @@ function update(dt) {
     updateBiome(dt);
     updateTraffic(dt);
     if (bossState) updateBoss(dt);
+    if (gameState !== 'PLAYING') return;
+    if (bossState && updateBossAI(bossState, dt)) return;
+    if (updatePolice(dt)) return;
     const pL = player.x - player.width * 0.42, pR = player.x + player.width * 0.42;
     const pT = player.y - player.height * 0.42, pB = player.y + player.height * 0.42;
     for (let i = obstacles.length - 1; i >= 0; i--) {
@@ -1690,8 +2422,8 @@ function update(dt) {
                     }
                 } else if (item.type === 'coin') {
                     coinsCollected++;
-                    const cb = (player.isWheelie ? 100 : 50) * (player.multiplier > 0 ? 2 : 1);
-                    score += cb; boost = Math.min(100, boost + 6); coinChain = (performance.now() - lastCoinT < 900) ? coinChain + 1 : 0; lastCoinT = performance.now(); sound.playCoin(coinChain);
+                    const cb = (player.isWheelie ? 40 : 20) * (player.multiplier > 0 ? 2 : 1);
+                    score += cb; boost = Math.min(100, boost + 2); coinChain = (performance.now() - lastCoinT < 900) ? coinChain + 1 : 0; lastCoinT = performance.now(); sound.playCoin(coinChain);
                     addFloatingText(item.x, item.y - 20, '+' + cb, '#ffe600');
                     trackDailyProgress('coins', 1);
                 } else if (item.type === 'shield') {
@@ -1869,7 +2601,11 @@ function draw() {
     }
     for (const item of items) drawItem(item);
     for (const obs of obstacles) if (!obs.smashed) drawObstacle(obs);
+    const live = gameState === 'PLAYING' || gameState === 'PAUSED';
+    if (bossState && live) drawBossAI(bossState, true);
     if (bossState) drawBoss(bossState);
+    if (bossState && live) drawBossAI(bossState, false);
+    if (live) drawPolice();
     for (const p of particles) {
         ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
@@ -1916,6 +2652,7 @@ function drawReplay() {
 function drawItem(item) {
     const scale = 1 + Math.sin(item.pulse) * 0.12;
     ctx.save(); ctx.translate(item.x, item.y); ctx.scale(scale, scale);
+    if (drawArt('it_' + item.type, item.radius * 2.5)) { ctx.restore(); return; }
     if (item.type === 'fuel') {
         ctx.shadowBlur = 15; ctx.shadowColor = '#00ff66'; ctx.fillStyle = '#00ff66';
         ctx.beginPath(); ctx.roundRect(-12, -15, 24, 30, 5); ctx.fill();
@@ -2311,19 +3048,13 @@ function renderSkins() {
     SKINS.forEach(skin => {
         const owned = ownedSkins.indexOf(skin.id) >= 0;
         const isSelected = selectedSkin === skin.id;
-        const bodyColor = skin.body === 'rainbow' ?
-            'linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff)' :
-            skin.body;
-        const previewStyle = skin.body === 'rainbow' ?
-            'background: ' + bodyColor + '; -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 32px; font-weight: 900; -webkit-text-fill-color: transparent;' :
-            'color: ' + skin.body + '; font-size: 32px; font-weight: 900; text-shadow: 0 0 12px ' + skin.body + ';';
         let statusClass = 'owned', statusText = '보유';
         if (isSelected) { statusClass = 'equipped'; statusText = '✓ 장착 중'; }
         else if (!owned) { statusClass = 'locked'; statusText = skin.price + '💰'; }
         const cardClass = 'skin-card' + (isSelected ? ' selected' : '') + (!owned ? ' locked' : '');
         html += '<div class="' + cardClass + '" data-skin="' + skin.id + '">' +
-            '<div class="skin-preview"><span style="' + previewStyle + '">🏍</span></div>' +
-            '<div class="skin-name" style="color:' + (skin.body === 'rainbow' ? '#ff66b2' : skin.body) + ';">' + skin.name + '</div>' +
+            '<div class="skin-preview"><img alt="" src="' + bikeDataURI(skin.body === 'rainbow' ? '#ff3fa8' : skin.body, skin.trim) + '"' + (skin.body === 'rainbow' ? ' class="hue"' : '') + '></div>' +
+            '<div class="skin-name" style="color:' + (skin.body === 'rainbow' ? '#ff66b2' : skin.body) + ';">' + skin.name + '</div><div class="skin-perk">' + skin.perk + '</div>' +
             '<div class="skin-status ' + statusClass + '">' + statusText + '</div></div>';
     });
     grid.innerHTML = html;
